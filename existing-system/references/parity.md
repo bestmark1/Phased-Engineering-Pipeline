@@ -7,6 +7,8 @@ scenario. Script: `scripts/parity.py`.
 
 `<INITIATIVE_DIR>` is the project setting (`references/pipeline-core.md`; default `SPEC_PLAN`).
 The spec command runs under the hermetic guard and a clean environment (`references/specs-contract.md`).
+`parity.py` isolates files only; the command inherits the caller's environment. A run beside a
+working session uses its own ports, database and service names, never that session's.
 
 0. The runner creates `<INITIATIVE_DIR>/parity/<scenario>/` on first use. Commit an empty delta list
    `<INITIATIVE_DIR>/parity/<scenario>/deltas.json` = `[]` with the baseline.

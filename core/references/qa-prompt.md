@@ -73,6 +73,10 @@ Install with the existing package manager in frozen-lockfile mode and start with
 If the work is uncommitted, report release QA pending and request commit authorization
 only if it has not already been granted. Never commit just to satisfy this step.
 Use disposable services and test configuration, not production credentials or data.
+A separate checkout does not separate runtime: other sessions may be running the product on
+this machine. Give the QA run its own ports, database and service/compose project names
+(through the project's per-checkout environment setup when it has one) and never point it at
+another session's database. If the project offers no way to set them, report a missing artifact.
 
 - [ ] Install succeeds from the lockfile alone
 - [ ] Product starts and serves a first request / renders a first screen
