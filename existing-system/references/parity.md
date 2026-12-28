@@ -31,6 +31,11 @@ working session uses its own ports, database and service names, never that sessi
    the same id is an error, not an overwrite (trial finding F11). Observations are concrete (status + body, rendered
    text, exit code + output), so a changed message is a changed behavior.
 
+   Preserve `PARITY_RESULTS` in the clean environment. The command uses exit 0 for
+   a completed run, 1 only for recorded spec failures, and 2 or higher for guard or
+   runner errors. The supplied pytest guard uses 2 during parity even if an assertion
+   also failed. Preserve the original exit code when wrapping the command.
+
 ## Every changing slice (`parity` command gate)
 
 ```bash
@@ -53,6 +58,7 @@ python3 <skill-root>/scripts/parity.py compare <INITIATIVE_DIR>/parity/<scenario
   specs read, or a change to them hides a behavior change.
 - **Verdict:** PASS = every spec identical or matching its delta (the frozen spec may then
   exit nonzero — expected). FAIL = a change without a matching approved delta, a different
-  suite, or specs outside the baseline. UNKNOWN = a spec not run or a different environment.
+  suite, or specs outside the baseline. UNKNOWN = a missing spec, a different environment,
+  or a runner error in either record (including exit 1 with no failing spec).
   FAIL and UNKNOWN both block Done (exit 1); the receipt records the `parity` command with that
   exit code. A spec failure inside the run is data; only the comparison is the verdict.

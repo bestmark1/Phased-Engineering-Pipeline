@@ -42,7 +42,7 @@ def slice_receipt(*gates):
 
 
 def initiative_receipt():
-    r = slice_receipt(command(), command(gate.INDEX_GATE, command='check_index.py'),
+    r = slice_receipt(command(), command(gate.INDEX_GATE, command='check_index.py --final'),
                       review(gate.QA_BLIND, coverage=['AC-001', 'AC-002']),
                       review(gate.QA_INTERNAL, coverage=['QR-001']))
     r.update(scope='initiative', active_criteria=['AC-001', 'AC-002', 'QR-001'])
@@ -110,6 +110,20 @@ class ScopeAndQATests(Blocked):
 
     def test_initiative_complete_with_both_qa_passes(self):
         self.assertEqual(gate.validate(initiative_receipt()), [])
+
+    def test_initiative_requires_the_final_index_command(self):
+        for cmd in ('check_index.py', 'check_index.py --finalize', 'check_index.py # --final',
+                    'check_index.py --index a; echo --final', 'check_index.py --index a&&echo --final',
+                    'check_index.py --index a\necho --final',
+                    'check_index.py && echo --final', 'echo --final', 'check_index.py -- --final'):
+            with self.subTest(command=cmd):
+                r = initiative_receipt()
+                r['gates'][1]['command'] = cmd
+                self.assertBlocked(gate.validate, r, contains='--final')
+        r = initiative_receipt()
+        r['index_present'] = True
+        r['gates'][1]['command'] = 'python3 "/my skill/check_index.py" --index specs/INDEX.md --final'
+        self.assertEqual(gate.validate(r), [])
 
     def test_initiative_without_final_qa_fails(self):
         r = initiative_receipt()
@@ -310,6 +324,12 @@ class ReleaseTests(Blocked):
 
 
 class DocumentationTests(unittest.TestCase):
+    def test_unfilled_pipeline_context_is_blocked_by_prompt_check(self):
+        refs = Path(__file__).resolve().parents[1] / 'references'
+        block = (refs / 'role-inputs.md').read_text().split('```text\n', 1)[1].split('```', 1)[0]
+        self.assertTrue({'PIPELINE', 'STATE_FILE', 'SPECS_DIR', 'REQUIREMENT_SOURCE', 'REQUIRED_GATES',
+                         'WRITE_PATHS', 'ROLE_REFERENCES', 'EXTRA_INPUTS'} <= set(gate.unresolved(block)))
+
     def test_receipt_contract_example_receipt_is_valid(self):
         policy = (Path(__file__).resolve().parents[1] / 'references' / 'receipt-contract.md').read_text()
         block = policy.split('## Receipt (minimal complete example)', 1)[1].split('```json', 1)[1].split('```', 1)[0]
@@ -344,7 +364,7 @@ class CLITests(unittest.TestCase):
             rel = ReleaseTests().release(receipt_sha256=hashlib.sha256(body.encode()).hexdigest())
             (d / 'rel.json').write_text(json.dumps(rel))
             full = CIArtifactTests().artifact()
-            full['commands'].append(dict(command='check_index.py', exit_code=0, failures=[]))
+            full['commands'].append(dict(command='check_index.py --final', exit_code=0, failures=[]))
             (d / 'a.json').write_text(json.dumps(full))
             ok = self.run_cli('--ci-artifact', d / 'a.json', '--release', d / 'rel.json', d / 'r.json')
             self.assertEqual(ok.returncode, 0, ok.stderr)

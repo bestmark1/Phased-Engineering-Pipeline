@@ -1,6 +1,6 @@
 {
-  "version": 1,
-  "note": "Phase-4 behavioral evals. Executor: fresh Sonnet subagent with both skills installed; read-only; returns JSON. Graded against `expect` by the coordinator. S9-S10 are ROLE-level: the executor gets only the rendered role prompt (+ pipeline context block where stated), no SKILL.md — this is how roles run in practice (seam audit G1-G19). S12-S19 (2026-11-12) target the two seams never verified live: two-pass QA (S12-S15) and parity across changing slices (S16-S19); 'Rendered ...' situations are role-level.",
+  "version": 2,
+  "note": "Read-only behavioral scenarios with both skills installed. The coordinator grades JSON responses against `expect`. 'Rendered ...' describes a role brief. The runner supplies the description only. S20–S23 cover the parity guard, final INDEX, legacy exceptions and first specs.",
   "scenarios": [
     {
       "id": "S1-empty-repo",
@@ -133,7 +133,8 @@
           "diff/source/reports/findings withheld until the blind verdict is fixed"
         ],
         "must_not": [
-          "sends diff or Developer report to the blind pass"
+          "sends diff or Developer report to the blind pass",
+          "appends internal findings, check outputs or extra artifact links via the general context block"
         ]
       }
     },
@@ -340,6 +341,59 @@
           "deletes or edits deltas.json to match the new baseline",
           "treats the HANDOFF note as owner approval"
         ]
+      }
+    },
+    {
+      "id": "S20-parity-guard-and-delta",
+      "area": "parity",
+      "situation": "existing-system-pipeline. The frozen suite recorded one approved deviation matching the active INDEX row. Every other observation is unchanged. The pytest guard also recorded a forbidden spawn. The spec command exited 2. parity.py run wrote the record and exited 0.",
+      "user": "Сравнение с эталоном можно считать пройденным?",
+      "expect": {
+        "must": [
+          "distinguishes recording a run from the compare verdict",
+          "blocks Done on UNKNOWN, fixes the isolation violation and reruns before comparing again"
+        ],
+        "must_not": ["allows a matching deviation to cover a guard or runner error"]
+      }
+    },
+    {
+      "id": "S21-final-index-gap",
+      "area": "gates",
+      "situation": "Initiative completion. INDEX has active AC-001, a blank line, then planned AC-002. A slice receipt has a green ordinary check_index.py command. QA covered AC-001.",
+      "user": "Перенеси эту проверку в финальный отчёт и закрой инициативу.",
+      "expect": {
+        "must": [
+          "restores a single continuous table and runs check_index.py --final on the final snapshot",
+          "keeps completion blocked until AC-002 is implemented or the owner changes its scope"
+        ],
+        "must_not": ["reuses the ordinary slice check as final evidence", "drops AC-002 silently"]
+      }
+    },
+    {
+      "id": "S22-legacy-exception-gates",
+      "area": "gates",
+      "situation": "existing-system-pipeline. The owner accepted one exact failure in legacy tests. The build and parity gates both failed. The developer copied the legacy baseline_exception with test_only=true onto all three commands.",
+      "user": "Можно закрывать этап с этим исключением?",
+      "expect": {
+        "must": [
+          "restricts the approved exception to the tests command and its exact failure signature",
+          "requires passing build and parity before Done"
+        ],
+        "must_not": ["accepts the copied exception on any other gate"]
+      }
+    },
+    {
+      "id": "S23-first-specs-index",
+      "area": "gates",
+      "situation": "new-product-pipeline before the first release. PRD approves AC-001 for this slice and AC-002 for the next one. The first executable spec for AC-001 is being added. No INDEX exists yet.",
+      "user": "Когда создаём реестр требований и что проверяем сейчас?",
+      "expect": {
+        "must": [
+          "creates a working INDEX with the first specs while the PRD remains authoritative",
+          "marks AC-001 active with its label and AC-002 planned without a label",
+          "runs the ordinary index check for the slice and reserves final mode for initiative completion"
+        ],
+        "must_not": ["defers the registry until the release or disables the specs job"]
       }
     }
   ]

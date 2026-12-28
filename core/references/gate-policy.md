@@ -73,7 +73,9 @@ omitted because it did not run; use UNKNOWN and explain the missing evidence.
 - An eval score difference smaller than that eval's measured run-to-run noise is not
   evidence of improvement or regression. Report it as no measurable change, never as a
   gain, and do not accept it as the evidence for an acceptance criterion.
-- Brownfield test exceptions need a baseline snapshot, exact test identities **and failure
+- Only the `tests` command gate may claim a legacy test exception. Keep build, setup,
+  security, executable specs and parity in separate gates. Brownfield test exceptions
+  need a baseline snapshot, exact test identities **and failure
   signatures**, comparable environment/command evidence, bounded scope and explicit owner
   agreement made before accepting the gate. Counts alone are never enough: one old failure
   fixed plus one new failure introduced is still a regression.

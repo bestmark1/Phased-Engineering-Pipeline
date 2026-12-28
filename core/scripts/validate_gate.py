@@ -9,6 +9,7 @@ import hashlib
 import json
 from pathlib import Path
 import re
+import shlex
 import sys
 
 SCHEMA = 2
@@ -74,6 +75,7 @@ def validate_command(name, record, receipt, exceptions):
     require(code > 0, f'{name}: interrupted process cannot use a baseline exception')
     waiver = record.get('baseline_exception')
     require(isinstance(waiver, dict), f'{name}: failed command without approved exception')
+    require(name == 'tests', f'{name}: cannot be waived; exceptions apply only to the tests gate')
     require(waiver.get('test_only') is True, f'{name}: exception restricted to legacy tests')
     for field in ('baseline_snapshot', 'scope', 'approval', 'evidence'):
         require(text(waiver.get(field)), f'{name}: exception missing {field}')
@@ -101,6 +103,22 @@ def validate_review(name, record, receipt):
     expected = 'FAIL' if blocked else 'UNKNOWN' if unknown else 'PASS'
     require(record['status'] == expected, f'{name}: verdict disagrees with findings')
     require(record['status'] == 'PASS', f'{name}: unresolved review ({record["status"]})')
+
+
+def final_index_command(command):
+    """Check the declared invocation, without executing a shell or guessing what a wrapper runs."""
+    if '\n' in command.strip():
+        return False
+    lexer = shlex.shlex(command, posix=True, punctuation_chars=True)
+    lexer.whitespace_split = True
+    args = list(lexer)
+    if any(a == '--' or re.fullmatch(r'[();<>|&]+', a) for a in args):
+        return False
+    if args[:2] == ['uv', 'run']:
+        args = args[2:]
+    if args and re.fullmatch(r'python(?:\d+(?:\.\d+)?)?', Path(args[0]).name):
+        args = args[1:]
+    return bool(args) and Path(args[0]).name == 'check_index.py' and '--final' in args[1:]
 
 
 def validate_initiative(receipt, records):
@@ -180,8 +198,10 @@ def validate(receipt):
                 f'specs/INDEX.md exists: {INDEX_GATE} command gate is required in every receipt')
     if INDEX_GATE in records:
         index = records[INDEX_GATE]
-        require(index['status'] == 'PASS' and 'baseline_exception' not in index,
-                f'{INDEX_GATE}: must pass; untraced active requirements cannot be waived')
+        require(index['kind'] == 'command' and index['status'] == 'PASS',
+                'expected a passing index-check command')
+        if receipt['scope'] == 'initiative':
+            require(final_index_command(index['command']), 'initiative needs check_index.py --final')
     if receipt['scope'] == 'initiative':
         validate_initiative(receipt, records)
     return exceptions

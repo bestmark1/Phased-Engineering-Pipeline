@@ -42,6 +42,25 @@ class CompareTests(unittest.TestCase):
         current = self.run_of(**{'login-wrong-password': NEW_LOGIN}); current['exit_code'] = 1
         self.assertEqual(parity.compare(BASE, current, [DELTA], INDEX)[0], 'PASS')
 
+    def test_runner_failure_with_complete_results_blocks_either_record(self):
+        for code in (1, 2, 3, -9, 137):
+            bad = dict(BASE, exit_code=code)
+            for before, after in ((BASE, bad), (bad, BASE)):
+                with self.subTest(code=code, baseline=before is bad):
+                    self.assertEqual(parity.compare(before, after)[0], 'UNKNOWN')
+
+    def test_approved_delta_cannot_mask_a_guard_error(self):
+        current = self.run_of(**{'login-wrong-password': NEW_LOGIN})
+        current['exit_code'] = 2
+        self.assertEqual(parity.compare(BASE, current, [DELTA], INDEX)[0], 'UNKNOWN')
+
+    def test_spec_exit_code_must_be_recorded_as_an_integer(self):
+        for fields in ({}, {'exit_code': None}, {'exit_code': False}, {'exit_code': '0'}):
+            current = self.run_of()
+            del current['exit_code']
+            with self.subTest(fields=fields), self.assertRaises(parity.InputError):
+                parity.compare(BASE, dict(current, **fields))
+
     def test_delta_without_index_confirmation_fails(self):
         verdict, reasons = parity.compare(BASE, self.run_of(**{'login-wrong-password': NEW_LOGIN}), [DELTA])
         self.assertEqual(verdict, 'FAIL'); self.assertIn('INDEX confirmation', reasons[0])

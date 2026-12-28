@@ -30,40 +30,45 @@ Optional inputs get an explicit `none / not applicable: reason`, not fabricated 
 | REVIEW_DEPTH | This slice's depth from the approved plan/phase registry (never below DEFAULT_REVIEW_DEPTH); Low/Medium = one combined SOLID+SRE review |
 | SPECS_DIR, STATE_FILE, INITIATIVE_DIR | Project settings (`references/pipeline-core.md`): where executable specs + INDEX, run state and initiative artifacts live |
 
-The coordinator also attaches snapshot identity, required gates/check outputs, existing
-approvals, exceptions and previous findings as context, without creating new configuration
-questions. Never attach secrets. Reviewers receive evidence, not the author's model/identity.
+Except for `qa-blind`, the coordinator attaches snapshot identity, required gates/check
+outputs, approvals, exceptions and previous findings. Never attach secrets or identify the
+author to reviewers. For `qa-blind` the input list above is exhaustive. Provide only the
+active AC text in `ACTIVE_CRITERIA`, mark withheld inputs `withheld (blind pass)` and use
+the single-line pipeline context block in `references/qa-prompt.md`.
 
 ## Pipeline context block — paste into every role brief
 
 Role prompts are shared by both pipelines and do not know which one is running. A role agent
-sees only its brief, so the coordinator appends this block, filled for the run, to every brief.
+sees only its brief, so the coordinator fills this block for every role except `qa-blind`.
 Without it a role follows generic defaults that contradict the pipeline (trial findings F5–F7,
 seam audit G1–G19).
 
+Fill PIPELINE with the new-product mode and release stage or the existing-system step.
+Use the approved requirement source, gate IDs, permitted paths and role-specific references
+(parity and entry OBS rules for existing-system, quality profile for new-product as applicable).
+EXTRA_INPUTS names only the materials this role needs, such as the archaeology report.
+
 ```text
 PIPELINE CONTEXT (overrides the generic prompt where they differ)
-- Pipeline: <new-product-pipeline: mode full|lite, MVP|after-MVP> | <existing-system-pipeline: step N of 0–8>.
+- Pipeline: {{PIPELINE}}.
   Phase/row numbers in the prompt that belong to the other pipeline (e.g. 0a, 0c, 2a) do not apply;
-  state lives in <STATE_FILE>.
-- Requirement source: <PRD | SPECS_DIR/INDEX.md> (references/specs-contract.md). Take AC/QR only from it.
+  state lives in {{STATE_FILE}}.
+- Requirement source: {{REQUIREMENT_SOURCE}} (references/specs-contract.md). Take AC/QR only from it.
   At initiative completion no row may remain planned (check_index --final).
   In existing-system the delta PRD is framing only; its stories need no AC of their own.
 - INDEX statuses: active = needs its spec/evidence now; planned = spec arrives in a later slice (no spec yet,
   no label yet); retired = ignore. OBS-n rows = observed current behavior, a safety net, not a requirement:
   exclude them from QA criteria lists, coverage and blind-pass inputs; they change only through an owner
   OBS decision and the parity gate.
-- Specs (SPECS_DIR): label = string literal starting with req:<ID> in a test name/tag/marker — never a comment
+- Specs ({{SPECS_DIR}}): label = string literal starting with req: followed by the ID in a test name/tag/marker — never a comment
   or docstring; black box through public entry points; fakes only for external dependencies; run under the
   hermetic guard; a characterization spec never sets the value it characterizes.
-- Gates of this slice/run: <ids from the approved plan, e.g. specs, index-check, parity, quality, review ids,
-  approvals>; receipt schema 2 (references/receipt-contract.md).
-- This role may write: <exact paths>. docs/ writes need the step-0 permission (existing-system).
+- Gates of this slice/run: {{REQUIRED_GATES}}. Receipt schema 2 (references/receipt-contract.md).
+- This role may write: {{WRITE_PATHS}}. docs/ writes need the step-0 permission (existing-system).
 - Slices: existing-system slice 1 = characterization (OBS specs + parity baseline, no behavior change,
   exempt from the user-visible-outcome rule); every later slice touching the scenario carries `parity`.
-- Pipeline-specific references this role must load (name them; P10): existing-system — the parity
-  procedure and the entry OBS rules; new-product — the quality profile.
-- Extra inputs: <archaeology report, transcripts for Retro, parity files, ...>.
+- Pipeline-specific references this role must load: {{ROLE_REFERENCES}}.
+- Extra inputs: {{EXTRA_INPUTS}}.
 ```
 
 Before dispatch, inspect the rendered brief for remaining template tokens. This final check is

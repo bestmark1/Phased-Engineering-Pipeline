@@ -48,13 +48,15 @@ Receipt fields: `snapshot_kind` (`commit` or `manifest`), `scope` (`slice` or
 `specs/INDEX.md` exists; then the `index-check` command gate is required in every receipt). An initiative receipt also
 lists `active_criteria` (every active AC/QR ID) and contains `qa-blind` and `qa-internal`
 review gates whose `coverage` lists the AC resp. QR they verified; missing coverage is
-UNKNOWN. The initiative's `index-check` runs `check_index.py --final`, so no approved row is left
-`planned`. A coverage entry is an ID verified on this snapshot, or after a repair a carried-over
+UNKNOWN. For the initiative's `index-check` record the actual `check_index.py --final`
+invocation in `command`, including any paths and options. A wrapper name alone does
+not establish final mode. This check blocks any remaining `planned` row.
+A coverage entry is an ID verified on this snapshot, or after a repair a carried-over
 record `{id, snapshot (earlier), applicability}` (`references/qa-prompt.md`). The validator accepts schema 2 only; receipts of phases accepted before the
 split stay as history and are not revalidated.
 
-For an explicitly accepted legacy test failure only, add `baseline_exception` to its
-command record: `baseline_snapshot`, `scope`, `approval`, `evidence`, `failures` (the
+For an explicitly accepted legacy test failure only, add `baseline_exception` to the
+`tests` command record with `baseline_snapshot`, `scope`, `approval`, `evidence`, `failures` (the
 approved baseline ID/signature strings) and `test_only: true`. Keep current `failures`
 in the command record. No exception applies to a review or approval gate.
 

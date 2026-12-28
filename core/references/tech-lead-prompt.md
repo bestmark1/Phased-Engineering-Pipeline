@@ -75,8 +75,9 @@ Break the build into logical, sequential phases. For each phase specify:
    the `specs` job from the first slice that adds specs, with the dependency linter for specs and the
    hermetic guard (`references/specs-contract.md`); `index-check` on every receipt once INDEX exists
    (`index_present: true`); for the initiative receipt `scope: initiative`, `active_criteria`, `qa-blind`
-   and `qa-internal`; the external-dependency simulators specs may use. New-product only: plan the PRD →
-   INDEX transfer plus Consistency (`full`) before the final QA of the first release, and apply the
+   and `qa-internal`, with `check_index.py --final` when INDEX exists. Name the external-dependency
+   simulators specs may use. New-product only: plan the working INDEX with the first specs,
+   reconcile it with the PRD and run Consistency (`full`) before first-release QA, and apply the
    quality profile's gate table by depth (named in the pipeline context block) (mutation, diff coverage, property tests); a metric with no tool
    for the stack is an owner question before the plan (G14). DoD does not authorize
    commit, publication, deployment or data mutation.

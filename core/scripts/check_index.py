@@ -61,7 +61,7 @@ def literals(lines, suffix=''):
 
 
 def parse_index(text):
-    """Return rows of the first Markdown table whose header is COLUMNS."""
+    """Read the single, continuous requirement table. Never accept a truncated prefix."""
     lines = [l.strip() for l in text.splitlines()]
     cells = lambda l: [c.strip() for c in l.strip('|').split('|')]
     for i, line in enumerate(lines):
@@ -70,9 +70,14 @@ def parse_index(text):
             if not (separator.startswith('|') and all(re.fullmatch(r':?-{3,}:?', c) for c in cells(separator))):
                 raise ValueError('INDEX table: header must be followed by a |---| separator row')
             rows = []
-            for row in lines[i + 2:]:
+            ended = False
+            for number, row in enumerate(lines[i + 2:], i + 3):
                 if not row.startswith('|'):
-                    break
+                    ended = True
+                    continue
+                if ended:
+                    raise ValueError(f'INDEX line {number}: row outside the requirement table; '
+                                     'keep all requirements in one uninterrupted table')
                 values = cells(row)
                 if len(values) != len(COLUMNS):
                     raise ValueError(f'row has {len(values)} cells, expected {len(COLUMNS)}: {row}')

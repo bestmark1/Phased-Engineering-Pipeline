@@ -4,7 +4,7 @@
   run      Check out <product-sha> in a temporary worktree, overlay the suite paths (default
            specs/) from <suite-sha>, run the project's spec command and record raw results.
            The command writes JSON {spec_id: {"outcome": "pass"|"fail", "observation": str}}
-           to the path in $PARITY_RESULTS. Spec failures are data, not a runner error.
+           to the path in $PARITY_RESULTS. Exit 1 is reserved for recorded spec failures.
   compare  Verdict of a run against the baseline (references/parity.md): PASS, FAIL or UNKNOWN.
 
 Exit codes: run 0 = record written, 2 = could not run. compare 0 = PASS, 1 = FAIL or UNKNOWN
@@ -108,6 +108,8 @@ def check_record(record, name):
             raise InputError(f'{name}: {key} required')
     if not isinstance(record.get('environment'), dict):
         raise InputError(f'{name}: environment object required')
+    if type(record.get('exit_code')) is not int:
+        raise InputError(f'{name}: expected integer spec command exit_code')
     results = record.get('results')
     if not isinstance(results, dict) or not results:
         raise InputError(f'{name}: results must record at least one spec')
@@ -136,6 +138,12 @@ def compare(baseline, current, deltas=(), index=None):
     """Return (verdict, reasons). Deltas: [{spec, expected_old, expected_new, obs, ac}]."""
     check_record(baseline, 'baseline')
     check_record(current, 'run')
+    for name, record in (('baseline', baseline), ('run', current)):
+        code = record['exit_code']
+        if code == 1 and any(r['outcome'] == 'fail' for r in record['results'].values()):
+            continue  # compare the actual failures against the frozen suite and approved deltas
+        if code != 0:
+            return 'UNKNOWN', [f'{name}: spec command exit {code} cannot be explained by spec failures']
     if current['suite_sha'] != baseline['suite_sha']:
         return 'FAIL', [f'suite_sha {current["suite_sha"]} is not the frozen suite {baseline["suite_sha"]}']
     if current['environment'] != baseline['environment']:

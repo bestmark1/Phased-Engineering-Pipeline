@@ -222,7 +222,8 @@ def pytest_unconfigure(config):
 
 def pytest_sessionfinish(session, exitstatus):
     if recorded():
-        session.exitstatus = 1
+        # Parity reserves 1 for assertion failures that an approved delta can explain.
+        session.exitstatus = 2 if os.environ.get('PARITY_RESULTS') else 1
 
 
 def pytest_terminal_summary(terminalreporter):

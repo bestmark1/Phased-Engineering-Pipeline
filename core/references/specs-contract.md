@@ -11,10 +11,11 @@ before the final QA that precedes a first release. Checked by `scripts/check_ind
 | new-product, from the first Released on | `specs/INDEX.md`; the PRD text is frozen as history |
 | existing-system | `specs/INDEX.md` from the Product delta on, regardless of Released or PRD |
 
-new-product: before completing the initiative that leads to the first release, the
-coordinator creates INDEX from the PRD's AC/QR (same IDs, retired kept), adds the
-`index-check` gate to the initiative receipt and runs Consistency (`full`) on the transfer —
-all before final QA, so INDEX is part of the accepted snapshot. existing-system: Product
+new-product: the coordinator creates the working INDEX from the approved PRD with the
+first executable specs. Keep IDs and retired rows, mark later criteria `planned` and
+keep INDEX in sync with the PRD, which is authoritative until the first Released.
+Before final QA for that release, reconcile INDEX with the PRD, run Consistency (`full`)
+on the transfer and include INDEX in the accepted snapshot. existing-system: Product
 creates INDEX with the delta; the owner approves it together with the delta. A project
 migrated from the old single skill with a past release creates INDEX as the first step of
 its next initiative. `references/artifact-changes.md` rules (never renumber, never reuse a
@@ -22,7 +23,8 @@ retired ID) apply to INDEX exactly as to the PRD.
 
 ## INDEX format
 
-One Markdown table with exactly these columns:
+One uninterrupted Markdown table with exactly these columns. A blank line or prose
+ends the table. Any subsequent table row is a format error.
 
 | ID | Status | Behavior | Verify | Evidence | Origin |
 |---|---|---|---|---|---|
@@ -65,7 +67,8 @@ uses another directory.
   `"req:AC-001"` alone or followed by a space, in a test name, tag, marker or parameter
   (e.g. `@pytest.mark.req("req:AC-001")`, `test("req:AC-001 shows name", …)`). The checker
   ignores `//`, `#`, `/* */` and `<!-- -->` comments, comment-only lines and text files
-  (`.md`, `.txt`, `.rst`). It cannot recognize docstrings — reviewers reject a label there.
+  (`.md`, `.txt`, `.rst`). It also skips Python triple-quoted strings. Reviewers reject
+  labels found only in docstrings.
 - **Black box:** `specs/**` → `specs/support/**` → the product's public entry points only
   (HTTP, UI driver, CLI, published SDK). Neither imports internal product modules; enforce
   with the stack's dependency linter (import-linter, dependency-cruiser or equivalent) as a

@@ -4,7 +4,9 @@ Apply `references/gate-policy.md` for approvals, evidence and completion.
 Resolve inputs using `references/role-inputs.md` before dispatch.
 
 
-Coordinator: before sending, substitute every template variable and paste the pipeline context block from `references/role-inputs.md` at the end of this brief.
+Coordinator: resolve every template variable and append the pipeline context block from
+`references/role-inputs.md`. For `qa-blind` send only the inputs listed below. Use this
+single line as its entire context block: `PIPELINE CONTEXT — qa-blind. Exercise the supplied AC only. Do not read project files for criteria, implementation or findings.`
 
 This role was two — QA and a separate Release Gate. They are one now, and the merge makes
 the check *stronger*: both need the product running, so both run against the same **clean
@@ -181,12 +183,12 @@ eval metrics here; the eval suite is defined in
 `SPEC_PLAN/EVAL_PLAN.md` and executed by dedicated tooling.
 
 ### Step 4: Detect Scope Creep
-Check: does the code do anything NOT specified in the PRD?
+Check for capabilities outside the approved scope using the requirement source from Step 1.
 Flag unapproved capabilities. Internal safeguards may instead trace to a QR, architecture
 constraint or demonstrated regression; lack of a separate user story is not itself scope creep.
 
 ### Step 5: Detect Orphan Tests
-Check every test: does it name what it proves — a PRD acceptance criterion, an
+Check every test: does it name what it proves — a criterion from the Step 1 source, an
 architecture constraint, or a defect that must not return? Flag only tests that trace
 to nothing; they freeze an accidental implementation as if it were approved.
 

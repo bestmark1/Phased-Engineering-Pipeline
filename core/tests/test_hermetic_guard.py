@@ -30,9 +30,10 @@ class GuardTests(unittest.TestCase):
 
     def test_tcp_udp_and_dns_are_blocked_loopback_included(self):
         self.blocked(lambda: socket.create_connection(('127.0.0.1', 9)))
-        self.blocked(lambda: socket.socket().connect(('example.com', 443)))
-        self.blocked(lambda: socket.socket().connect_ex(('127.0.0.1', 9)))
-        self.blocked(lambda: socket.socket(socket.AF_INET, socket.SOCK_DGRAM).sendto(b'x', ('127.0.0.1', 9)))
+        with socket.socket() as tcp, socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as udp:
+            self.blocked(lambda: tcp.connect(('example.com', 443)))
+            self.blocked(lambda: tcp.connect_ex(('127.0.0.1', 9)))
+            self.blocked(lambda: udp.sendto(b'x', ('127.0.0.1', 9)))
         self.blocked(lambda: socket.getaddrinfo('example.com', 443))
         self.assertEqual(len(guard.violations), 5)
         self.assertEqual(len(guard.recorded()), 5)
@@ -43,7 +44,8 @@ class GuardTests(unittest.TestCase):
         # allowed by the guard, refused by the OS (nothing listens) — not a guard violation
         self.assertNotEqual(s.connect_ex(('127.0.0.1', 65530)), None)
         s.close()
-        self.blocked(lambda: socket.socket().connect_ex(('127.0.0.1', 65531)))
+        with socket.socket() as blocked:
+            self.blocked(lambda: blocked.connect_ex(('127.0.0.1', 65531)))
 
     def test_blocked_tools_cannot_spawn_in_any_form(self):
         for call in (lambda: subprocess.Popen(['curl', '--version']),
@@ -91,6 +93,14 @@ class GuardTests(unittest.TestCase):
         session = types.SimpleNamespace(exitstatus=0)
         guard.pytest_sessionfinish(session, 0)
         self.assertEqual(session.exitstatus, 1)
+
+    def test_parity_guard_failure_is_distinct_from_a_frozen_assertion_failure(self):
+        os.environ['PARITY_RESULTS'] = 'fixture.json'
+        self.blocked(lambda: subprocess.Popen(['curl', '--version']))
+        for previous in (0, 1):
+            session = types.SimpleNamespace(exitstatus=previous)
+            guard.pytest_sessionfinish(session, previous)
+            self.assertEqual(session.exitstatus, 2)
 
     def test_new_session_starts_clean_and_unconfigure_restores(self):
         try:

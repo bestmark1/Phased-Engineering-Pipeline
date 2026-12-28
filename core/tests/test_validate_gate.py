@@ -107,6 +107,13 @@ class CompletionTests(unittest.TestCase):
     def test_exact_agreed_baseline_subset_can_complete_with_warning(self):
         self.assertEqual(gate.validate(self.legacy()), ['tests'])
 
+    def test_test_only_flag_cannot_waive_another_gate(self):
+        for name in ('build', 'parity', 'setup', 'security', 'specs', 'quality', 'other'):
+            with self.subTest(name=name):
+                r = self.legacy()
+                r['required_gates'][0] = r['gates'][0]['id'] = name
+                self.assertBlocked(r)
+
     def test_same_failure_count_does_not_hide_new_regression(self):
         r = self.legacy(); r['gates'][0]['failures'] = ['test_new::AssertionError']; self.assertBlocked(r)
 

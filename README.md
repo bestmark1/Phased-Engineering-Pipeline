@@ -61,6 +61,7 @@ PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s core/tests -v
 PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s new-product/tests -v
 PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s existing-system/tests -v
 PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s tools -p 'test_*.py' -v
+PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s evals -p 'test_*.py' -v
 python3 tools/build.py          # rebuild dist/
 python3 tools/build.py --check  # what CI runs
 ```
@@ -121,10 +122,12 @@ checks, installs a hook, changes progress nor verifies that an approval or a CI 
 
 ## Verification scope
 
-Unit tests cover the scripts and the package build. Model behavior is covered by the eval
-scenarios in [evals/](evals/) (S1–S19; latest run [results-2026-11-13.md](evals/results-2026-11-13.md):
-19/19 on Codex `gpt-6.1-sol`, 12/19 on a Sonnet subagent that did not open the files, 7/7 of those on a read-first rerun) and
-one trial of `existing-system-pipeline` on a real project (steps 0–5, offline). Two-pass QA and
+Unit tests cover the scripts, eval runner and package build. The [behavioral scenarios](evals/scenarios.json)
+now cover S1–S23. The [last recorded model run](evals/results-2026-11-13.md) covered the earlier
+S1–S19 set. Codex `gpt-6.1-sol` passed 19/19 and a Sonnet subagent passed 12/19, then 7/7 on a
+read-first rerun. Role scenarios describe a brief, and `record` reconstructs the standard prompt
+without extra instructions supplied externally. There was one offline trial of `existing-system-pipeline`
+on a real project (steps 0–5). Two-pass QA and
 parity across changing slices are verified at scenario level only. Not yet verified in a live run:
 `new-product-pipeline` end to end, final two-pass QA, and parity over several real slices.
 

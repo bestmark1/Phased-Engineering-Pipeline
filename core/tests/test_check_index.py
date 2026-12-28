@@ -106,6 +106,12 @@ class IndexTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             ci.parse_index(HEADER.splitlines()[0] + '\n' + row())
 
+    def test_interrupted_table_cannot_hide_requirements(self):
+        for gap in ('\n', '## More\n', '\n' + HEADER):
+            with self.subTest(gap=gap), self.assertRaisesRegex(ValueError, 'line 5'):
+                ci.parse_index(HEADER + row() + gap + row('AC-002', status='planned'))
+        self.assertEqual(len(ci.parse_index(HEADER + row() + '\nNotes below the table.\n')), 1)
+
     # Trial finding F8: requirements whose specs arrive in a later slice.
     def test_planned_rows_need_no_spec_yet(self):
         self.assertEqual(self.run_check([row(), row('AC-002', status='planned')]), [])
