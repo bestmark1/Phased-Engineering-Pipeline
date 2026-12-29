@@ -81,7 +81,7 @@ requirement behind it is speculative machinery someone maintains for years — w
 Generate a short project map file `AGENTS.md` at the project root. This is a **table of contents**, NOT a full instruction manual and NOT a novel. It must answer exactly five questions:
 
 1. **What is this project** — 2-3 sentences, no marketing.
-2. **Where are the docs and how to get an outline** — pointers to `PROJECT_INDEX.md`, `SPEC_PLAN/PRD.md`, `SPEC_PLAN/ARCHITECTURE.md`, `docs/` (including `docs/surprises.md`), plus the command or path to scan the docs tree.
+2. **Where are the docs and how to get an outline** — pointers to `SPEC_PLAN/PRD.md`, `SPEC_PLAN/ARCHITECTURE.md`, `SPEC_PLAN/CONSTITUTION.md`, `docs/` (including `docs/surprises.md`), plus the command or path to scan the docs tree.
 3. **How to run the environment** — the one command (or minimal set) for dev, build, and test. If setup needs more than one command, point to the script that wraps it.
 4. **Related projects / repos** — sibling repos, deploy targets, external dashboards. Omit the section entirely if there are none.
 5. **What is forbidden without explicit permission** — protected files, destructive commands, scope rules (e.g. "no new dependencies without the `SPEC_PLAN/CONSTITUTION.md` process").

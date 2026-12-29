@@ -327,7 +327,7 @@ class DocumentationTests(unittest.TestCase):
     def test_unfilled_pipeline_context_is_blocked_by_prompt_check(self):
         refs = Path(__file__).resolve().parents[1] / 'references'
         block = (refs / 'role-inputs.md').read_text().split('```text\n', 1)[1].split('```', 1)[0]
-        self.assertTrue({'PIPELINE', 'STATE_FILE', 'SPECS_DIR', 'REQUIREMENT_SOURCE', 'REQUIRED_GATES',
+        self.assertTrue({'PIPELINE', 'SKILL_ROOT', 'STATE_FILE', 'SPECS_DIR', 'REQUIREMENT_SOURCE', 'REQUIRED_GATES',
                          'WRITE_PATHS', 'ROLE_REFERENCES', 'EXTRA_INPUTS'} <= set(gate.unresolved(block)))
 
     def test_receipt_contract_example_receipt_is_valid(self):

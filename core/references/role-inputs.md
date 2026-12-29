@@ -29,6 +29,7 @@ Optional inputs get an explicit `none / not applicable: reason`, not fabricated 
 | STRICT_MODE, DEFAULT_REVIEW_DEPTH | Explicit project setting or documented defaults: true and medium |
 | REVIEW_DEPTH | This slice's depth from the approved plan/phase registry (never below DEFAULT_REVIEW_DEPTH); Low/Medium = one combined SOLID+SRE review |
 | SPECS_DIR, STATE_FILE, INITIATIVE_DIR | Project settings (`references/pipeline-core.md`): where executable specs + INDEX, run state and initiative artifacts live |
+| SKILL_ROOT | Absolute path on disk to the installed skill package directory for the active pipeline (e.g. `~/.local/share/herdr-skills/development/new-product-pipeline`), used so role agents running in the target project root can open package `references/` and `scripts/` directly |
 
 Except for `qa-blind`, the coordinator attaches snapshot identity, required gates/check
 outputs, approvals, exceptions and previous findings. Never attach secrets or identify the
@@ -44,16 +45,19 @@ Without it a role follows generic defaults that contradict the pipeline (trial f
 seam audit G1–G19).
 
 Fill PIPELINE with the new-product mode and release stage or the existing-system step.
-Use the approved requirement source, gate IDs, permitted paths and role-specific references
-(parity and entry OBS rules for existing-system, quality profile for new-product as applicable).
-EXTRA_INPUTS names only the materials this role needs, such as the archaeology report.
+Set SKILL_ROOT to the absolute path of the installed skill package directory, and render
+ROLE_REFERENCES as full paths under `{{SKILL_ROOT}}/references/...` (parity and entry OBS
+rules for existing-system, quality profile for new-product as applicable). Use the approved
+requirement source, gate IDs and permitted paths. EXTRA_INPUTS names only the materials this
+role needs, such as the archaeology report.
 
 ```text
 PIPELINE CONTEXT (overrides the generic prompt where they differ)
 - Pipeline: {{PIPELINE}}.
   Phase/row numbers in the prompt that belong to the other pipeline (e.g. 0a, 0c, 2a) do not apply;
   state lives in {{STATE_FILE}}.
-- Requirement source: {{REQUIREMENT_SOURCE}} (references/specs-contract.md). Take AC/QR only from it.
+- Skill package root: {{SKILL_ROOT}} (resolve every references/... and scripts/... pointer in this prompt against this directory, not the project root).
+- Requirement source: {{REQUIREMENT_SOURCE}} ({{SKILL_ROOT}}/references/specs-contract.md). Take AC/QR only from it.
   At initiative completion no row may remain planned (check_index --final).
   In existing-system the delta PRD is framing only; its stories need no AC of their own.
 - INDEX statuses: active = needs its spec/evidence now; planned = spec arrives in a later slice (no spec yet,
@@ -63,7 +67,7 @@ PIPELINE CONTEXT (overrides the generic prompt where they differ)
 - Specs ({{SPECS_DIR}}): label = string literal starting with req: followed by the ID in a test name/tag/marker — never a comment
   or docstring; black box through public entry points; fakes only for external dependencies; run under the
   hermetic guard; a characterization spec never sets the value it characterizes.
-- Gates of this slice/run: {{REQUIRED_GATES}}. Receipt schema 2 (references/receipt-contract.md).
+- Gates of this slice/run: {{REQUIRED_GATES}}. Receipt schema 2 ({{SKILL_ROOT}}/references/receipt-contract.md).
 - This role may write: {{WRITE_PATHS}}. docs/ writes need the step-0 permission (existing-system).
 - Slices: existing-system slice 1 = characterization (OBS specs + parity baseline, no behavior change,
   exempt from the user-visible-outcome rule); every later slice touching the scenario carries `parity`.

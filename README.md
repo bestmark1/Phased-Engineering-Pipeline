@@ -92,7 +92,8 @@ Timeouts, non-zero exits and unparsable answers are plumbing failures: gradable 
 Review the source and any local modifications first; never extract over a modified
 installation — back up and compare. A `.skill` file is a gzipped tar. Into a **new empty**
 directory under the host's skill root — `~/.claude/skills/` for Claude Code,
-`~/.codex/skills/` for Codex:
+`~/.codex/skills/` for Codex, or `~/.local/share/herdr-skills/development/` when using a
+shared skill library / router:
 
 ```bash
 mkdir -p ~/.claude/skills/new-product-pipeline
@@ -123,9 +124,10 @@ checks, installs a hook, changes progress nor verifies that an approval or a CI 
 ## Verification scope
 
 Unit tests cover the scripts, eval runner and package build. The [behavioral scenarios](evals/scenarios.json)
-now cover S1–S23. The [last recorded model run](evals/results-2026-11-13.md) covered the earlier
-S1–S19 set. Codex `gpt-6.1-sol` passed 19/19 and a Sonnet subagent passed 12/19, then 7/7 on a
-read-first rerun. Role scenarios describe a brief, and `record` reconstructs the standard prompt
+cover S1–S23. On the [S1–S19 model run](evals/results-2026-11-13.md), Codex `gpt-6.1-sol` passed
+19/19 and a Sonnet subagent passed 12/19, then 7/7 on a read-first rerun; on the
+[S20–S23 run](evals/results-2026-12-29.md), fresh `Gemini Neon (High)` subagents passed 4/4
+(discovering the skills via `skill-router` without extra read hints). Role scenarios describe a brief, and `record` reconstructs the standard prompt
 without extra instructions supplied externally. There was one offline trial of `existing-system-pipeline`
 on a real project (steps 0–5). Two-pass QA and
 parity across changing slices are verified at scenario level only. Not yet verified in a live run:

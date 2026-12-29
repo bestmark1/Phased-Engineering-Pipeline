@@ -13,14 +13,26 @@ import sys
 import tarfile
 
 DIST = Path(__file__).resolve().parent.parent / 'dist'
+DEFAULT_SKILLS = ('new-product-pipeline', 'existing-system-pipeline')
 LIMIT = 10
 
 
-def default_roots():
-    roots = [Path.home() / '.claude' / 'skills', Path.home() / '.codex' / 'skills']
+def default_roots(dist=DIST):
+    home = Path.home()
+    legacy = [home / '.claude' / 'skills', home / '.codex' / 'skills']
     env = os.environ.get('CLAUDE_CONFIG_DIR')
-    if env and Path(env).expanduser() != Path.home() / '.claude':
-        roots.append(Path(env).expanduser() / 'skills')
+    if env and Path(env).expanduser() != home / '.claude':
+        legacy.append(Path(env).expanduser() / 'skills')
+    herdr_root = home / '.local' / 'share' / 'herdr-skills' / 'development'
+    if not herdr_root.is_dir():
+        return legacy
+    dist_path = Path(dist)
+    stems = [p.stem for p in sorted(dist_path.glob('*.skill'))] if dist_path.is_dir() else []
+    stems = stems or list(DEFAULT_SKILLS)
+    roots = [herdr_root]
+    for root in legacy:
+        if any((root / stem).exists() or (root / stem).is_symlink() for stem in stems):
+            roots.append(root)
     return roots
 
 
@@ -84,7 +96,7 @@ def main(argv=None):
         args = parser.parse_args(argv)
     except SystemExit as exc:
         return 2 if exc.code else 0
-    roots = args.root or default_roots()
+    roots = args.root or default_roots(args.dist)
     try:
         results = check(roots, args.dist)
     except (OSError, tarfile.TarError, ValueError) as exc:

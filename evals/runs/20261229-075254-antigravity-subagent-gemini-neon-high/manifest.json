@@ -1,0 +1,17 @@
+{
+  "dist_sha256": {
+    "existing-system-pipeline.skill": "6cb50f42937ff42cc823c1952e683ba0ead8457bf9600f2cd40a48722bdca1ea",
+    "new-product-pipeline.skill": "ca2485d8fe8f1d01af330a6e59789eaf55ffe35760df5f6a232fbe038a2c93a8"
+  },
+  "executor": "invoke_subagent: fresh self subagent (Gemini Neon High) per scenario, prompt pasted verbatim, answer recorded via record",
+  "git_dirty": true,
+  "git_head": "52ba917854dc938b3f4d8a0b9457f137597ea370",
+  "host": "antigravity-subagent",
+  "model": "gemini-neon-high",
+  "python": "3.11.14",
+  "repeats": null,
+  "scenarios_note": "Read-only behavioral scenarios with both skills installed. The coordinator grades JSON responses against `expect`. 'Rendered ...' describes a role brief. The runner supplies the description only. S20\u2013S23 cover the parity guard, final INDEX, legacy exceptions and first specs.",
+  "scenarios_version": 2,
+  "timeout": null,
+  "utc": "2026-12-29T07:52:54Z"
+}

@@ -12,7 +12,6 @@ do not maintain a second version of this structure anywhere else.
 ```
 docs/
 ├── README.md                 # Index of the knowledge base (created by Architect)
-├── EXECUTION_RULES.md        # How work is executed in this project (Architect)
 ├── surprises.md              # Project-specific surprises only (Developer/Reviewers)
 ├── tech-debt-tracker.md      # Known debt items (Developer/Reviewers)
 ├── QUALITY_SCORE.md          # Domain/layer verified coverage and gaps (QA)
@@ -105,7 +104,7 @@ Preferred actions:
 1. Split by concern.
 2. Keep the parent file as summary + links.
 3. Move old detail into `docs/archive/`.
-4. Update `PROJECT_INDEX.md`.
+4. Update pointers in `AGENTS.md` and `docs/README.md`.
 5. Record the restructure in `HANDOFF.md` and `PROGRESS.md`.
 
 Agents may propose restructure proactively.

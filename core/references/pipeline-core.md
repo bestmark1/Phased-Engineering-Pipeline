@@ -66,7 +66,6 @@ outputs and evidence; only the coordinator closes a phase after required gates.
 HANDOFF.md records readiness, blockers, approvals, baseline exceptions and next work.
 
 ```text
-PROJECT_INDEX.md                  navigation
 AGENTS.md                        preserve existing content; add missing map answers only
 PROGRESS.md / HANDOFF.md          state / continuation evidence
 SPEC_PLAN/
